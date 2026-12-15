@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leaderboard</title>
+<title> Leaderboard</title>
 
 <style>
 body {
@@ -12,12 +12,9 @@ body {
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
-    padding: 30px 10px;
+    padding: 20px;
 }
-
-h1 {
-    color: gold;
-}
+h1 { color: gold; }
 
 .dreamloLBTable {
     border-collapse: collapse;
@@ -26,23 +23,17 @@ h1 {
     max-width: 400px;
     margin: 20px auto;
 }
-
-.dreamloLBTable th {
-    border-bottom: 2px solid gold;
-    padding: 12px;
-}
-
+.dreamloLBTable th,
 .dreamloLBTable td {
-    border-bottom: 1px solid #444;
+    border-bottom: 1px solid #555;
     padding: 10px;
 }
 </style>
 </head>
-
 <body>
 
-<h1>LEADERBOARD</h1>
-<p>Top Players</p>
+<h1>🏆 LEADERBOARD</h1>
+<p>TOP PLAYERS</p>
 
 <script src="https://dreamlo.com/lb/6b1fa19b8f40bb1b94e685b5/js"></script>
 
