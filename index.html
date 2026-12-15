@@ -1,18 +1,23 @@
 
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Global Leaderboard</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     background: #171717;
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
-    padding: 25px 10px;
+    padding: 25px 12px;
 }
 
 h1 {
@@ -20,42 +25,68 @@ h1 {
     font-size: 32px;
 }
 
+.subtitle {
+    color: #ddd;
+    margin-bottom: 30px;
+}
+
 table {
     border-collapse: collapse;
     width: 100%;
-    max-width: 500px;
-    margin: 25px auto;
+    max-width: 550px;
+    margin: 20px auto;
     background: #222;
-    border-radius: 10px;
+    border-radius: 12px;
+    overflow: hidden;
 }
 
 th {
     color: gold;
-    padding: 15px;
+    padding: 16px;
     border-bottom: 2px solid gold;
 }
 
 td {
-    padding: 13px;
+    padding: 14px;
     border-bottom: 1px solid #444;
 }
 
-tr:first-child td {
-    color: gold;
+tr:last-child td {
+    border-bottom: none;
+}
+
+.first {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.second {
+    color: #c0c0c0;
+    font-weight: bold;
+}
+
+.third {
+    color: #cd7f32;
+    font-weight: bold;
+}
+
+#status {
+    color: #aaa;
+    margin: 20px;
 }
 
 button {
     background: gold;
     color: black;
     border: none;
-    padding: 12px 22px;
-    border-radius: 8px;
-    cursor: pointer;
+    padding: 13px 22px;
+    border-radius: 9px;
     font-weight: bold;
+    cursor: pointer;
 }
 
-#status {
-    color: #aaa;
+button:hover {
+    background: #ffdf55;
 }
 </style>
 </head>
@@ -63,17 +94,21 @@ button {
 <body>
 
 <h1>🏆 GLOBAL LEADERBOARD</h1>
-<p>THE BEST PLAYERS</p>
+<p class="subtitle">THE BEST PLAYERS IN THE WORLD</p>
 
 <table>
 <thead>
 <tr>
+    <th>RANK</th>
     <th>PLAYER</th>
     <th>SCORE</th>
 </tr>
 </thead>
+
 <tbody id="scores">
-<tr><td colspan="3">Loading...</td></tr>
+<tr>
+    <td colspan="3">Loading...</td>
+</tr>
 </tbody>
 </table>
 
@@ -82,16 +117,21 @@ button {
 <button onclick="loadScores()">↻ REFRESH</button>
 
 <script>
-const API =
 
 const API = "https://cool-water-2664dreamlo-proxy.fkovu59.workers.dev/";
 
 async function loadScores() {
+
     const table = document.getElementById("scores");
     const status = document.getElementById("status");
 
+    status.textContent = "Connecting to server...";
+
     try {
-        const response = await fetch(API);
+
+        const response = await fetch(API, {
+            cache: "no-store"
+        });
 
         if (!response.ok) {
             throw new Error("Server error: " + response.status);
@@ -117,32 +157,54 @@ async function loadScores() {
         }
 
         entries.forEach((player, index) => {
+
             const row = document.createElement("tr");
 
-            const rank = document.createElement("td");
-            const name = document.createElement("td");
-            const score = document.createElement("td");
+            let rank = index + 1;
 
-            rank.textContent = index + 1;
-            name.textContent = player.name;
-            score.textContent = player.score;
+            let medal = rank;
 
-            row.append(rank, name, score);
+            if (rank === 1) medal = "🥇";
+            if (rank === 2) medal = "🥈";
+            if (rank === 3) medal = "🥉";
+
+            if (rank === 1) row.className = "first";
+            if (rank === 2) row.className = "second";
+            if (rank === 3) row.className = "third";
+
+            const rankCell = document.createElement("td");
+            const nameCell = document.createElement("td");
+            const scoreCell = document.createElement("td");
+
+            rankCell.textContent = medal;
+            nameCell.textContent = player.name;
+            scoreCell.textContent = Number(player.score);
+
+            row.appendChild(rankCell);
+            row.appendChild(nameCell);
+            row.appendChild(scoreCell);
+
             table.appendChild(row);
+
         });
 
         status.textContent =
-            "Connected! " + entries.length + " players loaded.";
+            "✓ Connected! " + entries.length + " players loaded.";
 
     } catch (error) {
+
         table.innerHTML =
             '<tr><td colspan="3">Could not load scores</td></tr>';
-        status.textContent = error.message;
+
+        status.textContent = "Error: " + error.message;
+
     }
 }
 
 loadScores();
+
 setInterval(loadScores, 30000);
+
 </script>
 
 </body>
