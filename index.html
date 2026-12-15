@@ -1,24 +1,149 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Global Leaderboard</title>
+
 <style>
 body {
-  background: #171717;
-  color: white;
-  font-family: Arial;
-  text-align: center;
+    background: #171717;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 25px 10px;
 }
-h1 { color: gold; }
+
+h1 {
+    color: gold;
+    font-size: 32px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 500px;
+    margin: 25px auto;
+    background: #222;
+    border-radius: 10px;
+}
+
+th {
+    color: gold;
+    padding: 15px;
+    border-bottom: 2px solid gold;
+}
+
+td {
+    padding: 13px;
+    border-bottom: 1px solid #444;
+}
+
+tr:first-child td {
+    color: gold;
+}
+
+button {
+    background: gold;
+    color: black;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#status {
+    color: #aaa;
+}
 </style>
 </head>
+
 <body>
 
-<h1> GLOBAL LEADERBOARD</h1>
-<p>TOP PLAYERS</p>
+<h1>🏆 GLOBAL LEADERBOARD</h1>
+<p>THE BEST PLAYERS</p>
 
-<script src="https://dreamlo.com/lb/6b1fa19b8f40bb1b94e685b5/js"></script>
+<table>
+<thead>
+<tr>
+    <th>RANK</th>
+    <th>PLAYER</th>
+    <th>SCORE</th>
+</tr>
+</thead>
+<tbody id="scores">
+<tr><td colspan="3">Loading...</td></tr>
+</tbody>
+</table>
+
+<p id="status">Connecting to server...</p>
+
+<button onclick="loadScores()">↻ REFRESH</button>
+
+<script>
+const API =
+"https://cool-water-2664-dreamlo-proxy.fkovu59.workers.dev/";
+
+async function loadScores() {
+    const table = document.getElementById("scores");
+    const status = document.getElementById("status");
+
+    try {
+        const response = await fetch(API);
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        let entries = data.dreamlo?.leaderboard?.entry || [];
+
+        if (!Array.isArray(entries)) {
+            entries = [entries];
+        }
+
+        entries.sort((a, b) =>
+            Number(b.score) - Number(a.score)
+        );
+
+        table.innerHTML = "";
+
+        if (entries.length === 0) {
+            table.innerHTML =
+                '<tr><td colspan="3">No players yet</td></tr>';
+        }
+
+        entries.forEach((player, index) => {
+            const row = document.createElement("tr");
+
+            const rank = document.createElement("td");
+            const name = document.createElement("td");
+            const score = document.createElement("td");
+
+            rank.textContent = index + 1;
+            name.textContent = player.name;
+            score.textContent = player.score;
+
+            row.append(rank, name, score);
+            table.appendChild(row);
+        });
+
+        status.textContent =
+            "Connected! " + entries.length + " players loaded.";
+
+    } catch (error) {
+        table.innerHTML =
+            '<tr><td colspan="3">Could not load scores</td></tr>';
+        status.textContent = error.message;
+    }
+}
+
+loadScores();
+setInterval(loadScores, 30000);
+</script>
 
 </body>
 </html>
