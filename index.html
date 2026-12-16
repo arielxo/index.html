@@ -2,122 +2,205 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Global Leaderboard</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #16161d;
-      color: #ffffff;
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    h1 {
-      margin: 0 0 5px 0;
-      font-size: 24px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    p.subtitle {
-      margin: 0 0 20px 0;
-      color: #a0a0b0;
-      font-size: 13px;
-      letter-spacing: 2px;
-    }
-    table {
-      width: 100%;
-      max-width: 500px;
-      border-collapse: collapse;
-      background: #1f1f29;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    th, td {
-      padding: 12px 16px;
-      text-align: left;
-      border-bottom: 1px solid #2c2c3a;
-    }
-    th {
-      background-color: #252532;
-      color: #fa5c5c;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
-    tr:last-child td { border-bottom: none; }
-    tr:nth-child(1) td:first-child { color: #ffd700; font-weight: bold; } /* Gold */
-    tr:nth-child(2) td:first-child { color: #c0c0c0; font-weight: bold; } /* Silber */
-    tr:nth-child(3) td:first-child { color: #cd7f32; font-weight: bold; } /* Bronze */
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Leaderboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #171717;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 25px 12px;
+}
+
+h1 {
+    color: gold;
+    font-size: 32px;
+}
+
+.subtitle {
+    color: #ddd;
+    margin-bottom: 30px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 550px;
+    margin: 20px auto;
+    background: #222;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th {
+    color: gold;
+    padding: 16px;
+    border-bottom: 2px solid gold;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #444;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+.first {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.second {
+    color: #c0c0c0;
+    font-weight: bold;
+}
+
+.third {
+    color: #cd7f32;
+    font-weight: bold;
+}
+
+#status {
+    color: #aaa;
+    margin: 20px;
+}
+
+button {
+    background: gold;
+    color: black;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ffdf55;
+}
+</style>
 </head>
+
 <body>
 
-  <h1>🏆 GLOBAL LEADERBOARD</h1>
-  <p class="subtitle">THE BEST PLAYERS</p>
+<h1>🏆 GLOBAL LEADERBOARD</h1>
+<p class="subtitle">THE BEST PLAYERS </p>
 
-  <table>
-    <thead>
-      <tr>
-        <th>RANK</th>
-        <th>PLAYER</th>
-        <th>SCORE</th>
-      </tr>
-    </thead>
-    <tbody id="leaderboard-body">
-      <tr><td colspan="3">Loading... Connecting to server...</td></tr>
-    </tbody>
-  </table>
+<table>
+<thead>
+<tr>
+    <th>RANK</th>
+    <th>PLAYER</th>
+    <th>SCORE</th>
+</tr>
+</thead>
 
-  <script>
-    // Wichtig: Immer mit https:// starten!
-    const WORKER_URL = "https://workers.dev";
+<tbody id="scores">
+<tr>
+    <td colspan="3">Loading...</td>
+</tr>
+</tbody>
+</table>
 
-    async function loadLeaderboard() {
-      const tbody = document.getElementById("leaderboard-body");
-      try {
-        const response = await fetch(WORKER_URL);
-        if (!response.ok) throw new Error("Netzwerk-Fehler");
-        
-        const data = await response.json();
-        let entries = data?.dreamlo?.leaderboard?.entry || [];
+<p id="status">Connecting to server...</p>
 
-        // Falls nur 1 Eintrag in Dreamlo ist, macht Dreamlo ein Objekt statt einer Liste daraus:
-        if (!Array.isArray(entries)) {
-          entries = [entries];
+
+<script>
+
+const API = "https://cool-water-2664dreamlo-proxy.fkovu59.workers.dev/";
+
+async function loadScores() {
+
+    const table = document.getElementById("scores");
+    const status = document.getElementById("status");
+
+    status.textContent = "Connecting to server...";
+
+    try {
+
+        const response = await fetch(API, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
         }
+
+        const data = await response.json();
+
+        let entries = data.dreamlo?.leaderboard?.entry || [];
+
+        if (!Array.isArray(entries)) {
+            entries = [entries];
+        }
+
+        entries.sort((a, b) =>
+            Number(b.score) - Number(a.score)
+        );
+
+        table.innerHTML = "";
 
         if (entries.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="3">Noch keine Einträge vorhanden.</td></tr>';
-          return;
+            table.innerHTML =
+                '<tr><td colspan="3">No players yet</td></tr>';
         }
 
-        // Top 10 anzeigen
-        tbody.innerHTML = entries.slice(0, 10).map((player, index) => `
-          <tr>
-            <td>#${index + 1}</td>
-            <td>${escapeHTML(player.name)}</td>
-            <td><strong>${player.score}</strong></td>
-          </tr>
-        `).join("");
+        entries.forEach((player, index) => {
 
-      } catch (error) {
-        console.error("Fehler beim Laden:", error);
-        tbody.innerHTML = '<tr><td colspan="3" style="color:#fa5c5c;">Fehler beim Laden der Daten.</td></tr>';
-      }
+            const row = document.createElement("tr");
+
+            let rank = index + 1;
+
+            let medal = rank;
+
+            if (rank === 1) medal = "🥇";
+            if (rank === 2) medal = "🥈";
+            if (rank === 3) medal = "🥉";
+
+            if (rank === 1) row.className = "first";
+            if (rank === 2) row.className = "second";
+            if (rank === 3) row.className = "third";
+
+            const rankCell = document.createElement("td");
+            const nameCell = document.createElement("td");
+            const scoreCell = document.createElement("td");
+
+            rankCell.textContent = medal;
+            nameCell.textContent = player.name;
+            scoreCell.textContent = Number(player.score);
+
+            row.appendChild(rankCell);
+            row.appendChild(nameCell);
+            row.appendChild(scoreCell);
+
+            table.appendChild(row);
+
+        });
+
+        status.textContent =
+            "✓ Connected! " + entries.length + " players loaded.";
+
+    } catch (error) {
+
+        table.innerHTML =
+            '<tr><td colspan="3">Could not load scores</td></tr>';
+
+        status.textContent = "Error: " + error.message;
+
     }
+}
 
-    // Schützt davor, dass Spielernamen HTML-Code einschleusen
-    function escapeHTML(str) {
-      return String(str).replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-      }[tag]));
-    }
+loadScores();
 
-    loadLeaderboard();
-  </script>
+setInterval(loadScores, 30000);
 
-</body>
-</html>
+</script>
